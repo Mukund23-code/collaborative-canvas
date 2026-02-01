@@ -1,0 +1,107 @@
+class PerformanceMonitor {
+  constructor() {
+    this.fps = 0;
+    this.frameCount = 0;
+    this.lastTime = performance.now();
+    this.latency = 0;
+    this.isVisible = false;
+    
+    this.createUI();
+    this.startMonitoring();
+  }
+
+  createUI() {
+    const monitor = document.createElement('div');
+    monitor.id = 'performance-monitor';
+    monitor.style.cssText = `
+      position: fixed;
+      top: 80px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #0f0;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      border-radius: 5px;
+      z-index: 1000;
+      display: none;
+      min-width: 150px;
+    `;
+    
+    monitor.innerHTML = `
+      <div>FPS: <span id="fps-value">0</span></div>
+      <div>Latency: <span id="latency-value">0</span>ms</div>
+      <div>Operations: <span id="ops-count">0</span></div>
+      <div>Users: <span id="users-count">0</span></div>
+    `;
+    
+    document.body.appendChild(monitor);
+    
+    // Add toggle button
+    const toggleBtn = document.createElement('button');
+    toggleBtn.textContent = '📊';
+    toggleBtn.style.cssText = `
+      position: fixed;
+      top: 80px;
+      left: 20px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #4ECDC4;
+      background: white;
+      cursor: pointer;
+      z-index: 999;
+      font-size: 16px;
+    `;
+    
+    toggleBtn.onclick = () => {
+      this.isVisible = !this.isVisible;
+      monitor.style.display = this.isVisible ? 'block' : 'none';
+      toggleBtn.style.left = this.isVisible ? '190px' : '20px';
+    };
+    
+    document.body.appendChild(toggleBtn);
+  }
+
+  startMonitoring() {
+    const updateFPS = () => {
+      const now = performance.now();
+      const delta = now - this.lastTime;
+      
+      if (delta >= 1000) {
+        this.fps = Math.round((this.frameCount * 1000) / delta);
+        document.getElementById('fps-value').textContent = this.fps;
+        this.frameCount = 0;
+        this.lastTime = now;
+      }
+      
+      this.frameCount++;
+      requestAnimationFrame(updateFPS);
+    };
+    
+    updateFPS();
+  }
+
+  updateLatency(latency) {
+    this.latency = latency;
+    document.getElementById('latency-value').textContent = latency;
+  }
+
+  updateOperationsCount(count) {
+    document.getElementById('ops-count').textContent = count;
+  }
+
+  updateUsersCount(count) {
+    document.getElementById('users-count').textContent = count;
+  }
+
+  measureLatency(socket) {
+    setInterval(() => {
+      const start = Date.now();
+      socket.emit('ping', {}, () => {
+        const latency = Date.now() - start;
+        this.updateLatency(latency);
+      });
+    }, 2000);
+  }
+}
