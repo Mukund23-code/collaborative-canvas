@@ -36,13 +36,17 @@ class WebSocketClient {
    */
   connect() {
     // Create Socket.io connection with reconnection settings
-    this.socket = io({
-      reconnection: true,                   // Enable auto-reconnection
-      reconnectionDelay: 1000,              // Start with 1 second delay
-      reconnectionDelayMax: 5000,           // Max 5 seconds between attempts
-      reconnectionAttempts: this.maxReconnectAttempts
-    });
-    
+    const SOCKET_URL =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://collaborative-canvas-8fl1.onrender.com";
+
+this.socket = io(SOCKET_URL, {
+  reconnection: true,
+  reconnectionDelay: 1000,
+  reconnectionDelayMax: 5000,
+  reconnectionAttempts: this.maxReconnectAttempts
+});
     /**
      * CONNECTION EVENTS
      */
